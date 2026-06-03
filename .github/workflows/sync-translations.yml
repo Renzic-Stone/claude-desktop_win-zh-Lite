@@ -1,0 +1,42 @@
+name: Sync Translations
+
+on:
+  schedule:
+    # Every 6 hours
+    - cron: "0 */6 * * *"
+  workflow_dispatch: # manual trigger
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Sync translations from upstream
+        id: sync
+        run: |
+          python tools/sync_translations.py
+          echo "changed=$([[ $? -eq 1 ]] && echo 'true' || echo 'false')" >> "$GITHUB_OUTPUT"
+
+      - name: Create PR if changed
+        if: steps.sync.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          commit-message: "sync: update zh-CN translations from upstream"
+          title: "sync: 从上游同步最新 zh-CN 翻译"
+          body: |
+            自动从 [Jyy1529/claude-desktop_win-zh_cn](https://github.com/Jyy1529/claude-desktop_win-zh_cn) 同步最新的翻译资源。
+
+            - 自动检测新增/更新的 key
+            - 合并后生效，不影响补丁逻辑
+          branch: sync/translations
+          delete-branch: true
+          labels: "translation-sync"
