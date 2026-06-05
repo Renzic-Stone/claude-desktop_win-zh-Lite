@@ -5,8 +5,8 @@
 
 用法:
     python pure_patch.py                          # 自动检测 WindowsApps 下的 Claude
-    python pure_patch.py --app-dir "C:\..."        # 手动指定 Claude 的 app 目录
-    python pure_patch.py --restore                  # 恢复英文
+    python pure_patch.py --app-dir "C:\\..."       # 手动指定 Claude 的 app 目录
+    python pure_patch.py --restore                 # 恢复英文
 """
 
 from __future__ import annotations
