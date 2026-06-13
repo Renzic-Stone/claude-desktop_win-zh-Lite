@@ -23,8 +23,7 @@ jobs:
       - name: Sync translations from upstream
         id: sync
         run: |
-          python tools/sync_translations.py
-          echo "changed=$([[ $? -eq 1 ]] && echo 'true' || echo 'false')" >> "$GITHUB_OUTPUT"
+          python tools/sync_translations.py && echo "changed=false" >> "$GITHUB_OUTPUT" || echo "changed=true" >> "$GITHUB_OUTPUT"
 
       - name: Create PR if changed
         if: steps.sync.outputs.changed == 'true'
